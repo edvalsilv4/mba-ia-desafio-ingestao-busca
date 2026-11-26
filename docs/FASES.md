@@ -17,3 +17,15 @@ autorização específica. Nenhuma chamada paga faz parte da preparação local.
 Os commits das fases 1 a 5 não significam entrega acadêmica concluída.
 Resultados com embeddings simulados não comprovam a qualidade da busca real
 nem o grounding da LLM. Consulte VALIDACAO.md para o estado efetivo dos testes.
+
+## Estado em 26/11/2026
+
+| Fase | Estado | Commits locais |
+| --- | --- | --- |
+| 1 | Concluída | ea6e893 |
+| 2 | Concluída com banco real e embeddings simulados | 35285f9 |
+| 3 | Concluída; respostas reais pendentes da fase 6 | fcf7df5 |
+| 4 | Concluída: 35 testes passaram | b33bd74 e 3e676d4 |
+| 5 | Documentação e revisão local concluídas | Commit de documentação que contém esta atualização |
+| 6 | Aguardando chave local e autorização de custo | Não executada |
+| 7 | Aguardando auditoria atualizada e autorização de publicação | Não executada |
