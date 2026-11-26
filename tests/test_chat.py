@@ -7,7 +7,7 @@ import httpx
 import pytest
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
-from openai import AuthenticationError
+from openai import AuthenticationError, APITimeoutError, RateLimitError
 from sqlalchemy.engine import make_url
 
 from chat import answer_question, build_messages, run_chat
@@ -103,6 +103,20 @@ def test_empty_model_response_is_technical_error(settings):
     llm.invoke.return_value = AIMessage(content="")
     with pytest.raises(ProviderError, match="vazia"):
         answer_question("pergunta", settings, search_fn=lambda *a: [(Document(page_content="fato"), 0.1)], llm_factory=lambda _: llm)
+
+
+@pytest.mark.parametrize("kind", ["timeout", "rate_limit"])
+def test_api_unavailable_is_not_fallback(settings, kind):
+    request = httpx.Request("POST", "https://example.invalid")
+    error = APITimeoutError(request=request) if kind == "timeout" else RateLimitError(
+        "synthetic-secret", response=httpx.Response(429, request=request), body=None,
+    )
+    llm = Mock()
+    llm.invoke.side_effect = error
+    with pytest.raises(ProviderError) as raised:
+        answer_question("pergunta", settings, search_fn=lambda *a: [(Document(page_content="fato"), 0.1)], llm_factory=lambda _: llm)
+    assert "synthetic-secret" not in str(raised.value)
+    assert str(raised.value) != FALLBACK
 
 
 def test_cli_empty_question_and_exit(settings):
