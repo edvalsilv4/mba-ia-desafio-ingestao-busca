@@ -137,4 +137,3 @@ python src/chat.py
 ### 3.10 Entregável
 
 Repositório público no GitHub contendo todo o código-fonte e README com instruções claras de execução do projeto.
-
