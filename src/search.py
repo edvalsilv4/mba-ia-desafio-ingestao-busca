@@ -1,29 +1,24 @@
-PROMPT_TEMPLATE = """
-CONTEXTO:
-{contexto}
+"""Busca vetorial única: PGVector já converte a pergunta em embedding."""
 
-REGRAS:
-- Responda somente com base no CONTEXTO.
-- Se a informação não estiver explicitamente no CONTEXTO, responda:
-  "Não tenho informações necessárias para responder sua pergunta."
-- Nunca invente ou use conhecimento externo.
-- Nunca produza opiniões ou interpretações além do que está escrito.
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from openai import OpenAIError
 
-EXEMPLOS DE PERGUNTAS FORA DO CONTEXTO:
-Pergunta: "Qual é a capital da França?"
-Resposta: "Não tenho informações necessárias para responder sua pergunta."
+from config import SEARCH_K, Settings
+from errors import provider_error
+from store import open_store
 
-Pergunta: "Quantos clientes temos em 2024?"
-Resposta: "Não tenho informações necessárias para responder sua pergunta."
 
-Pergunta: "Você acha isso bom ou ruim?"
-Resposta: "Não tenho informações necessárias para responder sua pergunta."
-
-PERGUNTA DO USUÁRIO:
-{pergunta}
-
-RESPONDA A "PERGUNTA DO USUÁRIO"
-"""
-
-def search_prompt(question=None):
-    pass
+def search_documents(
+    question: str, settings: Settings, *, embeddings: Embeddings | None = None,
+) -> list[tuple[Document, float]]:
+    if not question.strip():
+        return []
+    try:
+        with open_store(settings, embeddings=embeddings) as vector_store:
+            if vector_store is None:
+                return []
+            # Score é distância de cosseno: menor é mais próximo. Sem limiar arbitrário.
+            return vector_store.similarity_search_with_score(question, k=SEARCH_K)
+    except OpenAIError as error:
+        raise provider_error(error) from error
