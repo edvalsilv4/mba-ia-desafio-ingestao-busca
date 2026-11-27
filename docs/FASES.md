@@ -1,8 +1,8 @@
 # Fases do desafio
 
-O histórico original será preservado. O desenvolvimento usa commits locais
-por responsabilidade; a publicação do fork pessoal depende de auditoria e
-autorização específica. Nenhuma chamada paga faz parte da preparação local.
+O histórico original foi preservado. O desenvolvimento foi organizado em
+commits por responsabilidade e publicado no fork pessoal após auditoria e
+autorização específica. A publicação não realizou chamadas pagas adicionais.
 
 | Fase | Entrega | Verificação | Commit planejado |
 | --- | --- | --- | --- |
@@ -20,18 +20,23 @@ nem o grounding da LLM. Consulte VALIDACAO.md para o estado efetivo dos testes.
 
 ## Estado em 27/11/2026
 
-| Fase | Estado | Commits locais |
+| Fase | Estado | Commits publicados |
 | --- | --- | --- |
 | 1 | Concluída | ea6e893 |
 | 2 | Concluída; duas ingestões reais mantiveram 67 vetores | 35285f9 e evidências da fase 6 |
 | 3 | Concluída; correções semânticas validadas na fase 6 | fcf7df5, 9b99afa |
 | 4 | Concluída: 59 testes passaram; 53 no venv limpo sem banco | b33bd74, 3e676d4, 3796311 |
-| 5 | Documentação e revisão local concluídas | Commit de documentação que contém esta atualização |
-| 6 | Concluída: ingestão, reingestão, dez buscas reais, dois casos adversariais; duas correções e regressão final 12/12 | 31ccc56, 9b99afa, 3796311 e commit destas evidências |
-| 7 | Auditoria local atualizada; aguardando autorização de publicação | Não executada; nenhum fork criado |
+| 5 | Documentação e revisão local concluídas | ebb567c, 16fbda1 |
+| 6 | Concluída: ingestão, reingestão, dez buscas reais, dois casos adversariais; duas correções e regressão final 12/12 | f566c0a, 31ccc56, 9b99afa, 3796311, 16fbda1 |
+| 7 | Concluída: fork público, identidades verificadas, push SSH e refs remotas conferidas | Histórico anterior preservado e commit desta atualização de entrega |
 
 A tentativa inicial HTTP 429 e as duas falhas semânticas foram preservadas.
 Uso calculado nas 52 requisições medidas: USD 0,04943610. Com reserva da
 tentativa sem telemetria: USD 0,05045562, dentro de USD 1 acumulado.
-Não houve nova ingestão nem embeddings nas regressões. Nenhum commit
-local desta fase foi publicado no GitHub.
+Não houve nova ingestão nem embeddings nas regressões. O histórico foi
+publicado em main e codex/desafio-langchain, sem reescrita ou force push.
+
+Entrega: [fork público](https://github.com/edvalsilv4/mba-ia-desafio-ingestao-busca).
+O commit funcional auditado e inicialmente publicado é
+[16fbda1](https://github.com/edvalsilv4/mba-ia-desafio-ingestao-busca/commit/16fbda1ea2da3c215b139c731928a1c8e43c06fe).
+A atualização documental da fase 7 vem em seguida no histórico.

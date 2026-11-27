@@ -1,7 +1,8 @@
 # Decisões técnicas
 
 Consulta das fontes: **26 e 27/11/2026**. Provedor e plano aprovados; rodada
-paga autorizada com teto acumulado de USD 1. Publicação não autorizada.
+paga autorizada com teto acumulado de USD 1. Publicação autorizada e
+realizada em 27/11/2026, após auditoria e verificação das identidades.
 
 ## Escopo e divisão
 
@@ -13,7 +14,7 @@ são produzidas pelo aplicativo e não reproduzem exceções brutas.
 
 O PDF e o histórico do repositório original são preservados. Não foi
 atribuída uma licença nova ao material original, que não fornece LICENSE.
-O fork verdadeiro será criado na etapa autorizada de publicação.
+O fork verdadeiro foi criado na conta pessoal e verificado na etapa de publicação.
 
 ## OpenAI e alternativa avaliada
 
@@ -170,9 +171,14 @@ processos concorrentes. O CLI normal não implementa esse teto financeiro.
 
 ## Fluxo Git e fases
 
-Commits locais separados por ambiente, ingestão, busca/chat, testes e
-documentação; histórico original mantido. Remote upstream tem push bloqueado.
-Nenhum origin foi criado antecipadamente. Antes da publicação: verificar
-identidade da API/interface separadamente do SSH, criar ou localizar fork
-verdadeiro, confirmar conta pessoal, visibilidade, remotos, branch, arquivos,
-segredos e diff. Commit remoto e URL só serão declarados após verificação.
+Commits separados por ambiente, ingestão, busca/chat, testes e documentação;
+histórico original mantido. O navegador autenticado e o SSH foram conferidos
+separadamente e ambos identificaram a conta pessoal de destino. O fork público
+foi criado pela interface do GitHub; a API pública confirmou o vínculo com
+devfullcycle/mba-ia-desafio-ingestao-busca.
+
+Origin usa SSH para o fork pessoal; upstream permanece com push bloqueado.
+O push atômico publicou main e codex/desafio-langchain preservando os commits,
+sem squash, rebase ou force push. Como main era ancestral da implementação,
+a atualização foi fast-forward. O conteúdo funcional não mudou nesta etapa;
+nenhuma chamada OpenAI adicional foi necessária.

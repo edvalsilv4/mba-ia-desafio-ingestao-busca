@@ -6,9 +6,10 @@ mantiveram **67 vetores**; a regressão final passou nos **10 casos do PDF e
 dois adversariais**. Duas falhas semânticas anteriores foram corrigidas e
 continuam registradas, sem alterar as respostas recebidas.
 
-**Entrega acadêmica ainda pendente:** fork verdadeiro, confirmação da
-identidade da API/interface GitHub e publicação pública após autorização.
-Nada foi publicado nesta execução.
+**Repositório de entrega publicado em 27/11/2026:**
+[fork público pessoal](https://github.com/edvalsilv4/mba-ia-desafio-ingestao-busca),
+após auditoria, autorização e verificação independente do navegador e SSH.
+A submissão do link à plataforma acadêmica não faz parte desta publicação.
 
 ## Evidências executadas
 
@@ -56,15 +57,15 @@ mantido por escolha acadêmica aprovada.
 | R09 | Fallback exato | prompts.FALLBACK; chat.answer_question | Vazio local; sete perguntas reais com fallback na rodada final | ATENDIDO |
 | R10 | Loop CLI e retorno | chat.run_chat | Entrada vazia, sair, EOF, Ctrl+C, erros e respostas reais | ATENDIDO |
 | R11 | Estrutura obrigatória | Raiz/src | Arquivos presentes; PDF preservado | ATENDIDO |
-| R12 | Fork verdadeiro pessoal | Git remoto | Histórico original preservado; fork não criado | NÃO ATENDIDO |
+| R12 | Fork verdadeiro pessoal | Git remoto | API pública confirmou fork e parent devfullcycle; histórico preservado | ATENDIDO |
 | R13 | Virtualenv e comandos exigidos | README; requirements*.txt | Instalação limpa, Compose, ingest.main e run_chat reais | ATENDIDO |
-| R14 | Repositório público e README | README; entrega GitHub | README pronto; publicação e URL pendentes | PARCIAL |
+| R14 | Repositório público e README | README; entrega GitHub | Fork público acessível; README com clone, configuração e execução | ATENDIDO |
 | R15 | Reingestão sem duplicação | ingest.chunk_ids | 67 linhas após cada ingestão real | ATENDIDO |
 | R16 | Persistência entre processos | tests/probe_persistence.py; rodada real | Busca em processo posterior às ingestões | ATENDIDO |
 | R17 | Erros distintos de falta de informação | errors; ingest.main; chat.run_chat | PDF, banco, API, credencial, dimensão, formato | ATENDIDO |
 | R18 | Injeção em pergunta/contexto | prompts.SYSTEM_RULES; chat.build_messages | Estrutura local e três casos reais de injeção | ATENDIDO |
 | R19 | Segredos e limites de acesso | .gitignore; config; Compose | .env fora do Git; API desabilitada por padrão; LLM sem ferramentas | ATENDIDO |
-| R20 | Auditoria e publicação autorizada | Fluxo de fases | Auditoria local atualizada; publicação futura pendente | PARCIAL |
+| R20 | Auditoria e publicação autorizada | Fluxo de fases | Autorização explícita, identidades/remotos, auditoria e push SSH verificado | ATENDIDO |
 
 ATENDIDO se limita à evidência indicada. Não significa garantia universal
 de grounding ou resistência a injeções.
@@ -111,11 +112,12 @@ Nenhum critério esperado foi afrouxado para aceitar uma falha.
 
 ## Autorização, execução e orçamento
 
-A retomada após confirmação de saldo em 27/11/2026 manteve **USD 1 total**
-e proibição de publicar no GitHub. A autorização anterior incluía duas
+A retomada dos testes após confirmação de saldo em 27/11/2026 manteve
+**USD 1 total**, então ainda sem autorização de publicação. A autorização incluía duas
 ingestões, dez perguntas e dois casos adversariais. As duas regressões dos
 mesmos casos foram comunicadas como correções necessárias dentro do teto
-reafirmado, sem novos embeddings ou ingestões.
+reafirmado, sem novos embeddings ou ingestões. A publicação foi autorizada
+separadamente depois da conclusão e revisão dos testes.
 
 Fases executadas em processos separados, com ALLOW_PAID_API_CALLS=true
 somente no processo do runner:
@@ -188,15 +190,37 @@ sem revisão visual renderizada. A LLM ainda pode errar a suficiência ou
 atribuir fatos incorretamente; schema e prompt não garantem verdade.
 Top-10 pode omitir evidência relevante.
 
-## Git e pendências externas
+## Publicação e verificação remota
 
-Histórico original preservado; commits locais por fases na branch
-`codex/desafio-langchain`. Upstream com push bloqueado (`DISABLED`), sem
-origin. SSH pessoal verificado; identidade da API/interface para criar o
-fork ainda precisa ser conferida. Sem URL pública de entrega ou commit
-remoto da implementação a declarar.
+Em 27/11/2026, o usuário autorizou explicitamente criar o fork público e
+publicar os commits. O menu da sessão autenticada do GitHub confirmou
+edvalsilv4; ssh -T confirmou a mesma identidade. Como gh não estava instalado,
+o fork foi criado pela interface do GitHub, sem criar tokens ou mudar credenciais.
 
-Antes de publicação futura: autorização explícita, revisão de commits,
-segredos, arquivos, identidade, fork verdadeiro, origin SSH, upstream
-protegido, branch e visibilidade. Sem force push. PROMPT.md e a auditoria
-operacional ficam fora do repositório de entrega.
+A API pública confirmou fork=true, private=false, visibility=public e
+parent=devfullcycle/mba-ia-desafio-ingestao-busca. Remotos conferidos antes do push:
+
+```text
+origin   git@github.com:edvalsilv4/mba-ia-desafio-ingestao-busca.git
+upstream https://github.com/devfullcycle/mba-ia-desafio-ingestao-busca.git (fetch)
+upstream DISABLED (push)
+```
+
+git fetch e merge-base confirmaram que main era ancestral de HEAD. Um dry-run
+validou os destinos; o push atômico publicou main e codex/desafio-langchain.
+git ls-remote confirmou inicialmente ambas no commit funcional auditado
+`16fbda1ea2da3c215b139c731928a1c8e43c06fe`. Esta atualização documental da entrega
+vem depois dele no histórico. Commits por fases preservados, sem squash,
+rebase, force push ou push no upstream.
+
+A auditoria imediatamente anterior à publicação inspecionou 31 arquivos e
+66 blobs históricos, sem achados de segredos; .env ignorado e PDF original
+preservado. PROMPT.md, venv, credenciais e auditoria operacional ficaram fora
+do Git. Nenhum workflow executa chamadas pagas. Nenhuma chamada OpenAI foi
+feita para publicar, e ALLOW_PAID_API_CALLS permanece false no ambiente local.
+
+[Código entregue](https://github.com/edvalsilv4/mba-ia-desafio-ingestao-busca)
+e [histórico por fases](https://github.com/edvalsilv4/mba-ia-desafio-ingestao-busca/commits/main/).
+O campo github_published=false no ledger preserva o estado no encerramento
+dos testes, anterior à autorização de publicação; não foi reescrito como se
+aquele evento já tivesse ocorrido. As limitações técnicas acima continuam válidas.

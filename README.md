@@ -10,8 +10,10 @@ O histórico e o `document.pdf` originais foram preservados.
 > Estado em 27/11/2026: 59 testes locais passaram; duas ingestões reais
 > mantiveram 67 vetores. Após corrigir duas falhas semânticas registradas,
 > a rodada final passou nos 10 casos do PDF e nos dois casos adversariais.
-> A publicação do fork ainda depende de autorização separada.
-> A entrega acadêmica ainda não está concluída. Consulte [VALIDACAO](docs/VALIDACAO.md).
+> Fork público publicado após auditoria e autorização, com commits por fases.
+> Consulte [VALIDACAO](docs/VALIDACAO.md) para evidências, publicação e limitações.
+
+Repositório de entrega: [edvalsilv4/mba-ia-desafio-ingestao-busca](https://github.com/edvalsilv4/mba-ia-desafio-ingestao-busca).
 
 ## Arquitetura
 
@@ -53,7 +55,12 @@ constam em [DECISOES_TECNICAS](docs/DECISOES_TECNICAS.md).
 
 ## Instalação
 
-Entre na raiz deste repositório, onde estão `docker-compose.yml` e o PDF.
+Clone o fork público e entre na raiz, onde estão `docker-compose.yml` e o PDF:
+
+```bash
+git clone https://github.com/edvalsilv4/mba-ia-desafio-ingestao-busca.git
+cd mba-ia-desafio-ingestao-busca
+```
 
 Windows PowerShell:
 
