@@ -1,7 +1,7 @@
 # Decisões técnicas
 
-Consulta das fontes: **26/11/2026**. Provedor e plano aprovados; chamadas
-pagas e publicação continuam condicionadas à autorização específica.
+Consulta das fontes: **26 e 27/11/2026**. Provedor e plano aprovados; rodada
+paga autorizada com teto acumulado de USD 1. Publicação não autorizada.
 
 ## Escopo e divisão
 
@@ -38,7 +38,7 @@ nessa camada. Não foram implementados dois provedores.
 `ALLOW_PAID_API_CALLS=false` evita uso acidental. A chave é local e nunca
 integra o prompt, os metadados do PDF ou os logs. A permissão de uso real
 não será inferida da presença de uma chave. A assinatura ChatGPT não foi
-considerada saldo de API. Disponibilidade por conta permanece não verificada.
+considerada saldo de API. Ambos os modelos responderam na conta em 27/11/2026.
 
 Fontes: [OpenAI modelo](https://developers.openai.com/api/docs/models/gpt-4.1-mini),
 [embeddings](https://developers.openai.com/api/docs/guides/embeddings),
@@ -127,10 +127,46 @@ estruturais. JSON e system prompt não garantem imunidade a injeções; a LLM
 não recebe ferramentas, acesso a arquivos, segredos, web ou histórico.
 
 Contexto vazio produz fallback local sem LLM. Contexto semanticamente
-insuficiente depende de comportamento da LLM, a ser validado na rodada real.
+insuficiente continua dependendo da classificação feita pela LLM.
 Erros operacionais são erros, nunca fallback. Não há respostas acadêmicas
 fixadas no código do aplicativo; valores esperados aparecem apenas nos testes
 e documentação após confirmação no PDF.
+
+### Correções motivadas pelos testes reais
+
+A primeira rodada respondeu parcialmente a uma pergunta que também pedia
+informação ausente. Adotado Structured Outputs com JSON Schema estrito:
+`context_sufficient` booleano e `answer` textual. O aplicativo valida o
+formato e aplica o fallback exato sempre que a suficiência for falsa,
+descartando eventual resposta parcial. Conteúdo vazio ou formato inválido
+gera erro técnico. O prompt acadêmico permanece literalmente igual;
+instruções de formato estão somente no sistema complementar.
+
+Na primeira regressão, a resposta reformulada acrescentou o ano de fundação
+ao faturamento. A revisão detectou o erro que o verificador de valor sozinho
+não detectava. Preservada a resposta e o resultado automático anterior;
+fortalecidos o verificador e a instrução sobre cabeçalhos, atributos pedidos
+e ausência de período de receita. Não foram fixados valores ou empresas no
+código do chat. A regressão final passou nos 12 casos após essas correções.
+
+As duas regressões reutilizaram os índices e a ordem dos dez chunks de cada
+busca inicial. Antes do envio, texto e metadados persistidos foram comparados
+com o PDF original. Assim, mediram a mudança no chat sem novos embeddings.
+Não equivalem a 20 novas buscas ponta a ponta: a busca real foi exercitada
+nas dez perguntas iniciais, em processo posterior às ingestões.
+
+Structured Outputs garante estrutura de saídas completas não recusadas,
+não veracidade ou classificação correta. O booleano ainda pode estar errado;
+as evidências são limitadas aos casos documentados. Sem ferramentas, agentes,
+dependências adicionais ou mudança de modelo.
+[Documentação oficial, consultada em 27/11/2026](https://developers.openai.com/api/docs/guides/structured-outputs).
+
+O runner intercepta httpx e httpx2, verifica o transporte do SDK e reserva
+orçamento antes do envio. Para chat, inclui o corpo JSON completo (schema
+incluído), margem de protocolo e até 400 tokens de saída. Histórico,
+tentativas sem telemetria e regressões compartilham o teto de USD 1.
+Repetição automática de fase é recusada; o runner não deve ser usado em
+processos concorrentes. O CLI normal não implementa esse teto financeiro.
 
 ## Fluxo Git e fases
 

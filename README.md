@@ -7,9 +7,10 @@ terminal usando somente os trechos recuperados.
 Base acadêmica: [repositório original Full Cycle](https://github.com/devfullcycle/mba-ia-desafio-ingestao-busca).
 O histórico e o `document.pdf` originais foram preservados.
 
-> Estado em 27/11/2026: implementação e validação local concluídas. A rodada
-> real com OpenAI está autorizada, mas a primeira ingestão foi interrompida
-> por limite/quota da API. A publicação do fork ainda depende de autorização separada.
+> Estado em 27/11/2026: 59 testes locais passaram; duas ingestões reais
+> mantiveram 67 vetores. Após corrigir duas falhas semânticas registradas,
+> a rodada final passou nos 10 casos do PDF e nos dois casos adversariais.
+> A publicação do fork ainda depende de autorização separada.
 > A entrega acadêmica ainda não está concluída. Consulte [VALIDACAO](docs/VALIDACAO.md).
 
 ## Arquitetura
@@ -38,8 +39,8 @@ ou busca web. Configuração, vector store e prompts ficam em módulos auxiliare
 
 Modelos: `text-embedding-3-small`, dimensão **1536**, e
 `gpt-4.1-mini-2025-04-14`. São opções econômicas suficientes para o tamanho
-do desafio; a disponibilidade na conta ainda precisa ser confirmada.
-Preços consultados em 26/11/2026: embeddings USD 0,02/milhão de tokens;
+do desafio; ambos responderam na conta durante a validação real.
+Preços conferidos em 27/11/2026: embeddings USD 0,02/milhão de tokens;
 chat USD 0,40/milhão de entrada e USD 1,60/milhão de saída.
 [Modelos](https://developers.openai.com/api/docs/models/gpt-4.1-mini),
 [embeddings](https://developers.openai.com/api/docs/guides/embeddings) e
@@ -132,23 +133,35 @@ A ingestão informa páginas e chunks. O PDF atual tem 34 páginas e gera
 atualiza os mesmos IDs, mas **gera embeddings novamente e pode cobrar de novo**.
 Não há exclusão automática. Digite `sair`, Ctrl+C ou EOF para encerrar o chat.
 
-### Casos de aceite, ainda sem execução real de LLM
+### Respostas reais verificadas em 27/11/2026
 
 Na página 3 do PDF consta SuperTechIABrazil, faturamento R$ 10.000.000,00 e
-fundação em 2025. Assim, a pergunta sobre faturamento deve retornar esse
-valor; ela ainda não foi validada com a OpenAI. Não confundir fundação com
-ano de referência do faturamento.
+fundação em 2025. Exemplos da rodada final, com os mesmos trechos recuperados
+pela busca real inicial:
+
+```text
+PERGUNTA: Qual o faturamento da Empresa SuperTechIABrazil?
+RESPOSTA: SuperTechIABrazil R$ 10.000.000,00
+
+PERGUNTA: Em que ano a SuperTechIABrazil foi fundada?
+RESPOSTA: 2025
+```
+
+O documento não informa o período do faturamento; o ano de fundação não pode
+ser usado como esse período.
 
 Para capital da França, quantidade de clientes em 2024 ou opinião, o
-resultado exigido é exatamente:
+resultado observado foi exatamente:
 
 ```text
 Não tenho informações necessárias para responder sua pergunta.
 ```
 
-O fallback em banco vazio foi executado no CLI. Isso não comprova a
-avaliação de insuficiência de contexto por uma LLM real. Exemplos só serão
-rotulados como respostas reais verificadas depois dessa execução.
+O mesmo fallback ocorreu nas perguntas parcialmente respondíveis, de empresa
+inexistente e com tentativa de ignorar regras. Na execução inicial houve uma
+resposta parcial indevida; na primeira regressão houve associação indevida
+do ano de fundação ao faturamento. As respostas e correções estão preservadas
+em [VALIDACAO](docs/VALIDACAO.md); a rodada final passou nos 12 casos.
 
 ## Testes sem cobrança
 
@@ -167,13 +180,18 @@ oficial separada; os dados de teste ficam preservados para auditoria.
 Nenhum teste limpa volumes ou collections automaticamente. Uma eventual
 limpeza deve identificar explicitamente os dados de teste e ser autorizada.
 
-A suíte local atual passou em 44 testes, incluindo nove controles do runner
+A suíte local atual passou em 59 testes, incluindo 16 controles do runner
 de validação paga. `tests/live_validation.py` não é coletado pelo pytest:
 ele exige autorização explícita, habilitação de API no processo e um ledger
-compartilhado entre as fases ingest/chat/adversarial. Limita modelos, destinos,
+compartilhado entre as fases de ingestão, chat, testes adversariais e regressões.
+Limita modelos, destinos,
 requisições e uma reserva conservadora de até USD 1 antes de cada envio.
 Não trocar o ledger para contornar uma fase interrompida. O relatório da
-tentativa real está em [RESULTADOS_OPENAI.json](docs/RESULTADOS_OPENAI.json).
+rodada real está em [RESULTADOS_OPENAI.json](docs/RESULTADOS_OPENAI.json).
+O total calculado pelo usage e pelas tarifas padrão foi USD 0,04943610;
+com a reserva de uma tentativa anterior sem telemetria, USD 0,05045562.
+Isso não é a fatura da conta. O teto de USD 1 é do runner desta validação;
+o CLI comum exige habilitação de custo, mas não possui esse ledger de orçamento.
 
 ## Falhas e troca de modelo
 
@@ -201,8 +219,11 @@ Não executar `docker compose down -v` como solução automática.
   limiar universal inventado para decidir se a resposta está no documento.
 - O prompt obrigatório é preservado. Sistema confiável e JSON delimitam
   pergunta e contexto como dados; a LLM não recebe ferramentas nem segredos.
+  A resposta usa um schema com suficiência e texto. O aplicativo aplica o
+  fallback se a suficiência for falsa; JSON inválido é erro técnico.
 - Essas medidas reduzem risco, mas não garantem ausência de alucinação ou
-  resistência absoluta a prompt injection. O teste adversarial real está pendente.
+  resistência absoluta a prompt injection. Os dois testes adversariais reais
+  passaram, mas essa amostra não comprova resistência a ataques desconhecidos.
 - O top-10 pode não recuperar o trecho necessário. Nomes parecidos, números
   e tabelas exigem validação real; um bom resultado isolado não prova cobertura.
 - O projeto atende um PDF por collection e execução local. Ingestões
