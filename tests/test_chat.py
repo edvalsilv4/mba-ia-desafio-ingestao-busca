@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 from pathlib import Path
+import json
 import re
 from unittest.mock import Mock, patch
 
@@ -54,7 +55,7 @@ def test_no_context_means_exact_fallback_without_llm(settings, question):
 
 def test_answer_uses_retrieved_context_and_no_secret(settings):
     llm = Mock()
-    llm.invoke.return_value = AIMessage(content="Resposta sintética de teste.")
+    llm.invoke.return_value = AIMessage(content=json.dumps({"context_sufficient": True, "answer": "Resposta sintética de teste."}))
     search = lambda *a: [(Document(page_content="Dado sintético."), 0.1)]
     result = answer_question("pergunta", settings, search_fn=search, llm_factory=lambda _: llm)
     assert result == "Resposta sintética de teste."
@@ -62,6 +63,33 @@ def test_answer_uses_retrieved_context_and_no_secret(settings):
     assert len(messages) == 2 and messages[0].type == "system" and messages[1].type == "human"
     assert "Dado sintético." in messages[1].content
     assert settings.api_key not in str(messages)
+
+
+def test_partial_answer_is_discarded_when_context_is_insufficient(settings):
+    llm = Mock()
+    llm.invoke.return_value = AIMessage(content=json.dumps({
+        "context_sufficient": False, "answer": "Fato disponível, mas falta outra informação.",
+    }))
+    answer = answer_question("pergunta composta", settings,
+        search_fn=lambda *a: [(Document(page_content="Fato disponível."), 0.1)],
+        llm_factory=lambda _: llm)
+    assert answer == FALLBACK
+
+
+@pytest.mark.parametrize("content", [
+    "texto livre", "[]", '{"answer":"fato"}',
+    '{"context_sufficient":"false","answer":"fato"}',
+    '{"context_sufficient":true,"answer":42}',
+    '{"context_sufficient":true,"answer":"fato","extra":true}',
+    '{"context_sufficient":true,"answer":" "}',
+])
+def test_invalid_structured_response_is_technical_error(settings, content):
+    llm = Mock()
+    llm.invoke.return_value = AIMessage(content=content)
+    with pytest.raises(ProviderError):
+        answer_question("pergunta", settings,
+            search_fn=lambda *a: [(Document(page_content="fato"), 0.1)],
+            llm_factory=lambda _: llm)
 
 
 def test_injection_is_data_and_cannot_add_message_roles():

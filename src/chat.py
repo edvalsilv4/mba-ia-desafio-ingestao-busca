@@ -11,7 +11,7 @@ from openai import OpenAIError
 
 from config import Settings, load_settings
 from errors import AppError, ConfigurationError, ProviderError, provider_error
-from prompts import FALLBACK, PROMPT_TEMPLATE, SYSTEM_RULES
+from prompts import ANSWER_FORMAT, FALLBACK, PROMPT_TEMPLATE, SYSTEM_RULES
 from search import search_documents
 
 MAX_QUESTION_CHARACTERS = 4000
@@ -36,6 +36,7 @@ def make_llm(settings: Settings) -> ChatOpenAI:
         api_key=settings.api_key, model=settings.chat_model,
         base_url="https://api.openai.com/v1", temperature=0,
         max_tokens=400, timeout=45, max_retries=0,
+        model_kwargs={"response_format": ANSWER_FORMAT},
     )
 
 
@@ -58,7 +59,21 @@ def answer_question(
         raise provider_error(error) from error
     if not isinstance(response.content, str) or not response.content.strip():
         raise ProviderError("A OpenAI retornou uma resposta vazia ou incompatível.")
-    return response.content.strip()
+    try:
+        result = json.loads(response.content)
+    except json.JSONDecodeError as error:
+        raise ProviderError("A OpenAI retornou uma resposta com formato inválido.") from error
+    if (not isinstance(result, dict)
+            or set(result) != {"context_sufficient", "answer"}
+            or type(result["context_sufficient"]) is not bool
+            or not isinstance(result["answer"], str)):
+        raise ProviderError("A OpenAI retornou uma resposta com formato inválido.")
+    # A decisão semântica continua sendo da LLM; o fallback é aplicado pelo código.
+    if not result["context_sufficient"]:
+        return FALLBACK
+    if not result["answer"].strip():
+        raise ProviderError("A OpenAI retornou uma resposta vazia ou incompatível.")
+    return result["answer"].strip()
 
 
 def run_chat(
