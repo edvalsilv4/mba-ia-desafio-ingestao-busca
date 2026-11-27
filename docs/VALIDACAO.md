@@ -1,7 +1,7 @@
 # Validação e rastreabilidade
 
-Evidências locais: **26/11/2026**. Situação atualizada em **27/11/2026**.
-Esta é a auditoria local anterior às chamadas pagas.
+Evidências locais: **26 e 27/11/2026**. Situação atualizada em **27/11/2026**.
+Inclui a primeira tentativa real, interrompida por limite/quota da OpenAI.
 **Entrega acadêmica ainda pendente**: faltam execução real com OpenAI,
 revisão dessas respostas e publicação autorizada de um fork verdadeiro.
 
@@ -11,8 +11,8 @@ revisão dessas respostas e publicação autorizada de um fork verdadeiro.
 | --- | --- | --- |
 | Instalação principal | venv Python 3.14.2; pip install de wheels; pip check | 63 dependências de execução fixadas; sem conflitos |
 | Instalação limpa | Segundo venv; pip install -r requirements-dev.txt; pip check | Instalação bem-sucedida, sem conflitos |
-| Testes no venv limpo | python -m pytest -q | 29 passaram; 6 de banco não executados nessa rodada por opção explícita |
-| Suite com banco real | python -m pytest -q --run-db | 35 passaram; 6 testes incluem banco real e embeddings simulados |
+| Testes no venv limpo | python -m pytest -q | 38 passaram; 6 de banco não executados nessa rodada por opção explícita |
+| Suite com banco real | python -m pytest -q --run-db | 44 passaram; 6 testes incluem banco real e embeddings simulados |
 | Docker | docker compose up -d; compose ps -a | PostgreSQL healthy; bootstrap Exited (0) |
 | Versões do banco | SELECT version(); extensão vector | PostgreSQL 17.12; pgvector 0.8.7 |
 | Porta | compose ps | 127.0.0.1:5432; sem bind público |
@@ -27,8 +27,10 @@ revisão dessas respostas e publicação autorizada de um fork verdadeiro.
 | Injeção estrutural | Dados sintéticos em pergunta/chunk; mensagem de sistema e coleção isolada | Nenhum papel de sistema criado pelos dados; nenhuma execução de comando; não testa obediência da LLM real |
 | Dependências | Metadados PyPI/OSV por pacote e versão | 63 consultados; nenhum advisory retornado e nenhuma distribuição yanked identificada |
 | Histórico original | 6 commits/15 blobs únicos; busca por marcadores de segredos | Nenhum marcador encontrado; a busca por padrões não garante ausência absoluta |
+| Controle da rodada paga | Nove testes sem rede, incluindo o SDK real com respostas simuladas | Cobertura httpx/httpx2, orçamento prévio, limites de quantidade, modelo/destino e persistência da reserva |
+| Primeira ingestão OpenAI | live_validation.py --phase ingest | Interrompida com RateLimitError; zero vetores na collection oficial; demais fases não executadas |
 
-Os testes não usam chave real nem chamadas pagas. A criação de clientes
+Os testes da suíte pytest não usam chave real nem chamadas pagas. A criação de clientes
 OpenAI com uma chave sintética verificou os parâmetros das versões instaladas;
 não executou embeddings ou geração. Testes com mocks não comprovam o fluxo
 ponta a ponta com um provedor real.
@@ -44,7 +46,7 @@ documentados; não indicaram falha nos testes realizados.
 | R01 | Python + LangChain + PostgreSQL/pgvector | requirements.txt; docker-compose.yml | Imports, pip check, SQL de versão/extensão | ATENDIDO |
 | R02 | Ler PDF original e preservar página/origem | ingest.prepare_pdf | test_original_pdf_and_chunk_contract | ATENDIDO |
 | R03 | Chunk 1000 e overlap 150 caracteres | ingest.prepare_pdf | Teste do PDF e texto controlado | ATENDIDO |
-| R04 | Cada chunk convertido e persistido | ingest.ingest_pdf; store.open_store | 67 vetores simulados no PostgreSQL; OpenAI NÃO EXECUTADO | PARCIAL |
+| R04 | Cada chunk convertido e persistido | ingest.ingest_pdf; store.open_store | 67 vetores simulados; tentativa OpenAI interrompida por RateLimitError; zero vetores oficiais | PARCIAL |
 | R05 | Busca k=10 e uma vetorização | search.search_documents | Mock k=10; contador real da implementação de embeddings simulados | ATENDIDO |
 | R06 | Mesmo modelo/dimensão na ingestão/busca | config.Settings.contract; store.open_store | Recusa de troca de modelo/dimensão | ATENDIDO |
 | R07 | Prompt acadêmico preservado | prompts.PROMPT_TEMPLATE; chat.build_messages | Comparação literal com REQUISITOS.md | ATENDIDO |
@@ -53,7 +55,7 @@ documentados; não indicaram falha nos testes realizados.
 | R10 | Loop CLI e retorno da resposta | chat.run_chat | Entrada vazia, sair, EOF, Ctrl+C, erros e resposta simulada | ATENDIDO |
 | R11 | Estrutura obrigatória | Raiz/src | Arquivos presentes, PDF preservado | ATENDIDO |
 | R12 | Fork verdadeiro no GitHub pessoal | Git remoto | Preparação local com histórico original; publicação não autorizada | NÃO ATENDIDO |
-| R13 | Virtualenv e comandos exigidos | README; requirements*.txt | Instalação limpa e Docker executados; ingestão paga bloqueada | PARCIAL |
+| R13 | Virtualenv e comandos exigidos | README; requirements*.txt | Instalação limpa e Docker executados; ingestão paga tentou executar e falhou por quota/limite | PARCIAL |
 | R14 | Repositório público e README reproduzível | README; entrega GitHub | README pronto; URL de entrega NÃO VERIFICADA; publicação pendente | PARCIAL |
 | R15 | Reingestão sem duplicação | ingest.chunk_ids | Duas escritas e contagem real 67 | ATENDIDO |
 | R16 | Persistência entre processos | tests/probe_persistence.py | Processo novo retorna os mesmos dados | ATENDIDO |
@@ -67,7 +69,8 @@ de requisitos diferentes nem segurança absoluta.
 
 ## Casos reais ainda NÃO EXECUTADOS
 
-Todos dependem de chave local, autorização de custo e ingestão com OpenAI.
+Chave local e autorização estão disponíveis; os casos abaixo dependem da
+resolução do limite/quota e da conclusão da ingestão com OpenAI.
 
 | Pergunta/caso | Critério |
 | --- | --- |
@@ -86,11 +89,40 @@ Todos dependem de chave local, autorização de custo e ingestão com OpenAI.
 Rodada autorizada em 27/11/2026: até duas ingestões do PDF (incluindo reingestão), dez
 perguntas e dois casos sintéticos adversariais. Sem ferramentas, sem retries
 automáticos, saída limitada e sem envio de segredos. Orçamento autorizado:
-até **USD 1,00**. Execução ainda NÃO EXECUTADA: OPENAI_API_KEY permanece
-vazia no .env local. A autorização dessa rodada não inclui publicação.
+até **USD 1,00**. Chave configurada localmente. A primeira ingestão foi
+interrompida; não houve segunda ingestão, perguntas ou casos adversariais
+reais. A autorização dessa rodada não inclui publicação.
 O custo esperado é uma fração desse teto, mas só será registrado como real
 após execução. Nenhuma falha de grounding será ocultada ou corrigida com
 resposta hardcoded.
+
+### Interrupção real e limitação de telemetria
+
+A primeira tentativa de ingestão retornou RateLimitError, classe do SDK
+associada a HTTP 429. O aplicativo apresentou a mensagem de limite/quota.
+O código específico do provedor não foi capturado: não é possível afirmar
+se foi saldo insuficiente ou limite de requisições. Nenhuma nova tentativa
+foi feita após essa falha. A collection oficial contém zero vetores.
+
+O primeiro controle de orçamento interceptava httpx, mas OpenAI 3.60.0 usa
+httpx2. Por isso essa tentativa não teve requisições/usage capturados. A falha
+foi registrada, sem declarar consumo zero ou inventar tokens. O runner foi
+corrigido para os dois transportes, passou a conferir o método send do cliente
+real antes da execução e ganhou testes com clientes reais do SDK e respostas
+simuladas, sem rede.
+
+Para preservar o teto, foi reservada conservadoramente a primeira ingestão
+inteira: 50.976 bytes de texto UTF-8 como limite superior de tokens, até três
+lotes sem retries e USD 0,00101952 à tarifa de embeddings consultada. Isso é
+reserva preventiva, NÃO custo medido. Saldo conservador do orçamento desta
+rodada: USD 0,99898048. O valor efetivamente cobrado deve ser conferido na
+conta OpenAI; não há evidência para afirmar sua quantia.
+
+O ledger preserva a fase failed e impede repetição automática. Antes de
+retomar, conferir saldo/limites da organização/projeto da chave e planejar
+explicitamente a continuação sem apagar o histórico dessa falha. Registro
+sanitizado: [RESULTADOS_OPENAI.json](RESULTADOS_OPENAI.json). A chave e o
+corpo bruto da resposta de erro não fazem parte do registro.
 
 ## Segunda revisão crítica local
 

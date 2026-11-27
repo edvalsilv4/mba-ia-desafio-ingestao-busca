@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-27",
+  "budget_usd": "1.00",
+  "rates_usd_per_million": {
+    "embedding": "0.02",
+    "input": "0.40",
+    "output": "1.60"
+  },
+  "pricing_source": "https://developers.openai.com/api/docs/pricing",
+  "requests": [],
+  "phases": {
+    "ingest": "failed"
+  },
+  "results": [],
+  "failure_type": "AppError",
+  "unmetered_attempts": [
+    {
+      "phase": "ingest_1",
+      "observed_error_type": "RateLimitError",
+      "http_status_from_exception_class": 429,
+      "provider_error_code": null,
+      "usage_tokens": null,
+      "embedding_calls_upper_bound": 3,
+      "input_token_upper_bound": 50976,
+      "reserved_usd": "0.00101952",
+      "note": "Transporte httpx2 nao interceptado na primeira tentativa. Reserva conservadora para todos os chunks da primeira ingestao; nao e custo medido."
+    }
+  ]
+}

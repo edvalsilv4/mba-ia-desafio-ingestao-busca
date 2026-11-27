@@ -8,8 +8,8 @@ Base acadêmica: [repositório original Full Cycle](https://github.com/devfullcy
 O histórico e o `document.pdf` originais foram preservados.
 
 > Estado em 27/11/2026: implementação e validação local concluídas. A rodada
-> real com OpenAI está autorizada e aguarda a chave local. A publicação do
-> fork ainda depende de autorização separada.
+> real com OpenAI está autorizada, mas a primeira ingestão foi interrompida
+> por limite/quota da API. A publicação do fork ainda depende de autorização separada.
 > A entrega acadêmica ainda não está concluída. Consulte [VALIDACAO](docs/VALIDACAO.md).
 
 ## Arquitetura
@@ -166,6 +166,14 @@ oficial separada; os dados de teste ficam preservados para auditoria.
 
 Nenhum teste limpa volumes ou collections automaticamente. Uma eventual
 limpeza deve identificar explicitamente os dados de teste e ser autorizada.
+
+A suíte local atual passou em 44 testes, incluindo nove controles do runner
+de validação paga. `tests/live_validation.py` não é coletado pelo pytest:
+ele exige autorização explícita, habilitação de API no processo e um ledger
+compartilhado entre as fases ingest/chat/adversarial. Limita modelos, destinos,
+requisições e uma reserva conservadora de até USD 1 antes de cada envio.
+Não trocar o ledger para contornar uma fase interrompida. O relatório da
+tentativa real está em [RESULTADOS_OPENAI.json](docs/RESULTADOS_OPENAI.json).
 
 ## Falhas e troca de modelo
 

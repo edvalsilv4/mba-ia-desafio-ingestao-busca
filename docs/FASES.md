@@ -25,7 +25,7 @@ nem o grounding da LLM. Consulte VALIDACAO.md para o estado efetivo dos testes.
 | 1 | Concluída | ea6e893 |
 | 2 | Concluída com banco real e embeddings simulados | 35285f9 |
 | 3 | Concluída; respostas reais pendentes da fase 6 | fcf7df5 |
-| 4 | Concluída: 35 testes passaram | b33bd74 e 3e676d4 |
+| 4 | Concluída: 44 testes passaram na atualização de 27/11 | b33bd74, 3e676d4 e testes do controle de orçamento |
 | 5 | Documentação e revisão local concluídas | Commit de documentação que contém esta atualização |
-| 6 | Rodada limitada autorizada em 27/11/2026; aguardando chave local | Não executada |
+| 6 | Primeira ingestão interrompida por limite/quota; perguntas não executadas | Tentativa e correção do controle de orçamento registradas |
 | 7 | Aguardando auditoria atualizada e autorização de publicação | Não executada |
