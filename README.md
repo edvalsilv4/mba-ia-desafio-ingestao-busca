@@ -7,8 +7,9 @@ terminal usando somente os trechos recuperados.
 Base acadêmica: [repositório original Full Cycle](https://github.com/devfullcycle/mba-ia-desafio-ingestao-busca).
 O histórico e o `document.pdf` originais foram preservados.
 
-> Estado em 26/11/2026: implementação e validação local concluídas. Testes
-> reais com OpenAI e publicação do fork ainda aguardam autorização.
+> Estado em 27/11/2026: implementação e validação local concluídas. A rodada
+> real com OpenAI está autorizada e aguarda a chave local. A publicação do
+> fork ainda depende de autorização separada.
 > A entrega acadêmica ainda não está concluída. Consulte [VALIDACAO](docs/VALIDACAO.md).
 
 ## Arquitetura
